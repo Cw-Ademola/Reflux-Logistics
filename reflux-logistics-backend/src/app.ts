@@ -11,6 +11,9 @@ import { auth } from "./modules/auth/auth.routes.js";
 import { documents } from "./modules/documents/document.routes.js";
 import { health } from "./routes/health.js";
 import { me } from "./routes/me.js";
+import { partnerProfile } from "./modules/partners/partner.routes.js";
+import { restaurants } from "./modules/restaurants/restaurant.routes.js";
+import { menu } from "./modules/menu/menu.routes.js";
 
 export const app = express();
 
@@ -26,5 +29,8 @@ app.use("/api/v1/auth", auth);
 app.use("/api/v1/me", me);
 app.use("/api/v1/documents", documents);
 app.use("/api/v1/admin/applications", applications);
+app.use("/api/v1/partner-profile", partnerProfile);
+app.use("/api/v1/restaurants", restaurants);
+app.use("/api/v1/menu", menu);
 app.use(notFound);
 app.use(errorHandler);

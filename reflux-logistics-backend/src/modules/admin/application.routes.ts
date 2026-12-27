@@ -6,6 +6,7 @@ import { documentTypes, optionalTypes } from "../documents/required.js";
 import { temporaryLink } from "../documents/storage.js";
 import { User } from "../users/user.model.js";
 import { AuditLog } from "./audit.model.js";
+import { PartnerProfile } from "../partners/partner.model.js";
 
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 const id = z.string().regex(/^[a-f0-9]{24}$/i, "Invalid ID");
@@ -14,6 +15,13 @@ const decisionSchema = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("approve") }),
   z.object({ decision: z.literal("reject"), reason: z.string().trim().min(5, "Give a reason").max(500) }),
 ]);
+
+// Bank details are never sent to admins.
+const withoutBank = (details?: Record<string, string>) => {
+  if (!details) return null;
+  const { bankName, accountNumber, accountName, ...rest } = details;
+  return rest;
+};
 
 export const applications = Router();
 applications.use(requireAuth);
@@ -25,12 +33,15 @@ applications.use((_req, res, next) => {
 applications.get("/", async (_req, res) => {
   const users = await User.find({ status: "pending", role: { $in: partnerRoles } })
     .sort({ createdAt: 1 }).limit(50);
-  const docs = await PartnerDocument.find({ userId: { $in: users.map((user) => user._id) } });
+  const userIds = users.map((user) => user._id);
+  const docs = await PartnerDocument.find({ userId: { $in: userIds } });
+  const profiles = await PartnerProfile.find({ userId: { $in: userIds } });
 
   res.json({
     applications: users.map((user) => ({
       id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role,
       documents: docs.filter((doc) => doc.userId.equals(user._id)).map((doc) => doc.type),
+            details: withoutBank(profiles.find((profile) => profile.userId.equals(user._id))?.details),
     })),
   });
 });

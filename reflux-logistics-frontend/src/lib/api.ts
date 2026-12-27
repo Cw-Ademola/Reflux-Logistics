@@ -64,6 +64,6 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
     res = await send();
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+    if (!res.ok) throw new Error(data.details?.[0]?.message ?? data.error ?? "Something went wrong");
   return data;
 }

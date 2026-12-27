@@ -17,12 +17,15 @@ import { SupportForm } from "@/components/support-form";
 import { TeamForm } from "@/components/team-form";
 import { DocumentUpload } from "@/components/document-upload";
 import { Applications } from "@/components/admin/applications";
+import { PartnerProfile } from "@/components/partner-profile";
+import { RestaurantList } from "@/components/customer/restaurant-list";
+import { MenuManager } from "@/components/restaurant/menu-manager";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
   "customer/food": (
     <PhotoBackground src="/images/food.jpg">
-      <EmptyState title="Nothing here yet" text="Restaurants near you will appear here." />
+            <RestaurantList />
     </PhotoBackground>
   ),
   "customer/delivery": (
@@ -35,11 +38,9 @@ export const screens: Record<string, React.ReactNode> = {
   "customer/support": <SupportForm />,
   "driver/": <PhotoBackground><Availability /></PhotoBackground>,
   "driver/active": <ProofForm />,
-  "driver/profile": <DriverProfileForm />,
   "driver/support": <SupportForm />,
-  "restaurant/menu": <MenuForm />,
+    "restaurant/menu": <MenuManager />,
   "restaurant/staff": <StaffForm />,
-  "restaurant/profile": <RestaurantProfileForm />,
   "restaurant/support": <SupportForm />,
   "dispatch/": <AssignForm />,
   "admin/invoices": <PaymentForm />,
@@ -48,4 +49,6 @@ export const screens: Record<string, React.ReactNode> = {
     "driver/documents": <DocumentUpload />,
   "restaurant/documents": <DocumentUpload />,
     "admin/applications": <Applications />,
+      "driver/profile": <PartnerProfile />,
+  "restaurant/profile": <PartnerProfile />,
 };

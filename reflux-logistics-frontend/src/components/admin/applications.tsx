@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
-type Application = { id: string; fullName: string; email: string; phone: string; role: string; documents: string[] };
+type Application = { id: string; fullName: string; email: string; phone: string; role: string; documents: string[]; details: Record<string, string> | null };
 
 export function Applications() {
   const [list, setList] = useState<Application[] | null>(null);
@@ -51,6 +51,16 @@ export function Applications() {
           <h2 className="text-xl font-bold">{person.fullName}</h2>
           <p>{person.role === "driver" ? "Driver" : "Restaurant"} · {person.email} · {person.phone}</p>
           <div className="flex flex-wrap gap-3">
+                      {person.details ? (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+              {Object.entries(person.details).map(([name, value]) => (
+                <div key={name}>
+                  <dt className="font-semibold capitalize">{name.replace(/([A-Z])/g, " $1")}</dt>
+                  <dd className="break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p>Profile not filled in yet.</p>}
             {person.documents.length === 0 && <p>No documents uploaded yet.</p>}
             {person.documents.map((type) => (
               <button key={type} type="button" onClick={() => view(person.id, type)} className="underline">
