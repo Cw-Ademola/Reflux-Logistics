@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field } from "@/components/field";
+import Link from "next/dist/client/link";
 
 export function LoginForm({ title }: { title: string }) {
   const [message, setMessage] = useState("");
@@ -17,6 +18,7 @@ export function LoginForm({ title }: { title: string }) {
         <Field label="Password" name="password" type="password" autoComplete="current-password" />
         <button className="w-full rounded-lg bg-orange py-3 font-semibold">Log in</button>
         <p role="status">{message}</p>
+        <Link href="/forgot-password" className="underline">Forgot password?</Link>
       </form>
     </div>
   );
