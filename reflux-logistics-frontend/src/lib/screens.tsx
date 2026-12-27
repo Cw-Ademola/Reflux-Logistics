@@ -20,6 +20,7 @@ import { Applications } from "@/components/admin/applications";
 import { PartnerProfile } from "@/components/partner-profile";
 import { RestaurantList } from "@/components/customer/restaurant-list";
 import { MenuManager } from "@/components/restaurant/menu-manager";
+import { OrderList } from "@/components/order-list";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
@@ -51,4 +52,6 @@ export const screens: Record<string, React.ReactNode> = {
     "admin/applications": <Applications />,
       "driver/profile": <PartnerProfile />,
   "restaurant/profile": <PartnerProfile />,
+    "customer/food-orders": <OrderList />,
+  "restaurant/": <OrderList forRestaurant />,
 };
