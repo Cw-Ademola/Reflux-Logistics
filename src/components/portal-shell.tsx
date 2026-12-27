@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import type { Portal } from "../lib/portals";
+import { Logo } from "./logo";
 
 export function PortalShell({ base, portal, children }: {
   base: string;
@@ -30,7 +31,10 @@ export function PortalShell({ base, portal, children }: {
   return (
     <div className="min-h-dvh md:flex">
       <aside className="bg-navy p-4 text-white md:w-64">
-        <p className="mb-3 font-display text-xl font-bold">Reflux {portal.name}</p>
+        <div className="mb-4">
+  <Link href="/" aria-label="Reflux home"><Logo /></Link>
+  {base !== "customer" && <p className="mt-1">{portal.name}</p>}
+</div>
         {/* key closes the mobile menu after navigating */}
         <details key={path} className="md:hidden">
           <summary className="flex cursor-pointer items-center gap-2 py-2"><Menu size={20} /> Menu</summary>

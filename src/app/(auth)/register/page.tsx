@@ -91,9 +91,9 @@ export default function Register() {
         <Field label="Password (at least 8 characters)" name="password" type="password" minLength={8} autoComplete="new-password" />
         <Field label="Confirm password" name="confirm" type="password" minLength={8} autoComplete="new-password" />
         <label className="flex gap-2">
-          <input type="checkbox" required />
-          <span>I agree to the <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></span>
-        </label>
+  <input type="checkbox" required />
+  <span>I agree to the <Link href="/terms" target="_blank" className="underline">Terms</Link> and <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></span>
+</label>
         <button className="w-full rounded-lg bg-orange py-3 font-semibold">Create account</button>
         <p role="status">{message}</p>
       </form>

@@ -1,35 +1,46 @@
+import { PaymentForm } from "@/components/admin/payment-form";
+import { SettingsForms } from "@/components/admin/settings-forms";
 import { AddressForm } from "@/components/customer/address-form";
 import { Dashboard } from "@/components/customer/dashboard";
 import { DeliveryForm } from "@/components/customer/delivery-form";
 import { ProfileForm } from "@/components/customer/profile-form";
-import { TeamForm } from "@/components/team-form";
+import { AssignForm } from "@/components/dispatch/assign-form";
 import { Availability } from "@/components/driver/availability";
 import { DriverProfileForm } from "@/components/driver/profile-form";
 import { ProofForm } from "@/components/driver/proof-form";
-import { SupportForm } from "@/components/support-form";
+import { EmptyState } from "@/components/empty-state";
+import { PhotoBackground } from "@/components/photo-background";
 import { MenuForm } from "@/components/restaurant/menu-form";
 import { RestaurantProfileForm } from "@/components/restaurant/profile-form";
 import { StaffForm } from "@/components/restaurant/staff-form";
-import { PaymentForm } from "@/components/admin/payment-form";
-import { SettingsForms } from "@/components/admin/settings-forms";
-import { AssignForm } from "@/components/dispatch/assign-form";
+import { SupportForm } from "@/components/support-form";
+import { TeamForm } from "@/components/team-form";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
-  "customer/delivery": <DeliveryForm />,
+  "customer/food": (
+    <PhotoBackground src="/images/food.jpg">
+      <EmptyState title="Nothing here yet" text="Restaurants near you will appear here." />
+    </PhotoBackground>
+  ),
+  "customer/delivery": (
+    <PhotoBackground>
+      <DeliveryForm />
+    </PhotoBackground>
+  ),
   "customer/profile": <ProfileForm />,
   "customer/addresses": <AddressForm />,
-  "admin/team": <TeamForm />,
-    "driver/": <Availability />,
+  "customer/support": <SupportForm />,
+  "driver/": <PhotoBackground><Availability /></PhotoBackground>,
   "driver/active": <ProofForm />,
   "driver/profile": <DriverProfileForm />,
   "driver/support": <SupportForm />,
-  "customer/support": <SupportForm />,
-    "restaurant/menu": <MenuForm />,
+  "restaurant/menu": <MenuForm />,
   "restaurant/staff": <StaffForm />,
   "restaurant/profile": <RestaurantProfileForm />,
   "restaurant/support": <SupportForm />,
-    "dispatch/": <AssignForm />,
+  "dispatch/": <AssignForm />,
   "admin/invoices": <PaymentForm />,
   "admin/settings": <SettingsForms />,
+  "admin/team": <TeamForm />,
 };

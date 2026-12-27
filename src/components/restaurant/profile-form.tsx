@@ -1,9 +1,11 @@
 import { Field } from "@/components/field";
 import { PreviewForm } from "@/components/preview-form";
+import { ImagePicker } from "@/components/image-picker";
 
 export function RestaurantProfileForm() {
   return (
     <PreviewForm button="Check profile">
+      <ImagePicker label="Cover photo" name="cover" variant="cover" />
       <Field label="Restaurant name" name="name" />
       <Field label="Phone number" name="phone" type="tel" />
       <Field label="Address" name="address" />

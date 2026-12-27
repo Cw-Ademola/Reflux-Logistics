@@ -1,5 +1,6 @@
 import { Package, Utensils } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
+import { Photos } from "@/components/photos";
 
 const services = [
   { Icon: Utensils, name: "Reflux Food", text: "Meals and drinks from local restaurants, brought to your door.", href: "/food" },
