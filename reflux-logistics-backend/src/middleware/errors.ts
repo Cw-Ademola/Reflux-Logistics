@@ -10,6 +10,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     res.status(400).json({ error: "Invalid input", details: err.issues });
     return;
   }
+    if (err.name === "MulterError") {
+    res.status(400).json({ error: "Upload one file of 5 MB or less" });
+    return;
+  }
   const status = typeof err.status === "number" ? err.status : 500;
   if (status >= 500) req.log.error(err);
   res.status(status).json({ error: status >= 500 ? "Something went wrong" : err.message });

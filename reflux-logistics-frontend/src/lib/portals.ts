@@ -25,6 +25,7 @@ export const portals: Record<string, Portal> = {
     s("profile", "Profile", ""),
     s("notifications", "Notifications", "Your notifications will appear here."),
     s("support", "Support", ""),
+    s("documents", "Documents", ""),
   ]},
   restaurant: { name: "Restaurant", sections: [
     s("", "Orders", "Incoming orders will appear here."),
@@ -37,6 +38,7 @@ export const portals: Record<string, Portal> = {
     s("reviews", "Reviews", "Customer reviews will appear here."),
     s("notifications", "Notifications", "Your notifications will appear here."),
     s("support", "Support", ""),
+    s("documents", "Documents", ""),
   ]},
   dispatch: { name: "Dispatcher", sections: [
     s("", "Assignments", "Deliveries waiting for a driver will appear here."),

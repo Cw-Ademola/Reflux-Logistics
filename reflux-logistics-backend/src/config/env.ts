@@ -7,4 +7,7 @@ export const env = z.object({
   FRONTEND_URL: z.url(),
   JWT_SECRET: z.string().min(32),
   NODE_ENV: z.string().default("development"),
+  CLOUDINARY_CLOUD_NAME: z.string().min(1),
+  CLOUDINARY_API_KEY: z.string().min(1),
+  CLOUDINARY_API_SECRET: z.string().min(1),
 }).parse(process.env);

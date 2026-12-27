@@ -8,6 +8,11 @@ export const home: Record<Role, string> = {
   dispatcher: "/dispatch", admin: "/admin", super_admin: "/admin",
 };
 
+// Kept in memory only, never in browser storage.
+let accessToken = "";
+// One shared request, so a refresh token is never sent twice at the same time.
+let session: Promise<User | null> | null = null;
+
 async function post(path: string, body?: object) {
   const res = await fetch(`${API}/api/v1/auth/${path}`, {
     method: "POST",
@@ -20,11 +25,9 @@ async function post(path: string, body?: object) {
   if (res.status === 429) throw new Error("Too many attempts. Wait 15 minutes and try again.");
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.details?.[0]?.message ?? data.error ?? "Something went wrong");
+  accessToken = data.accessToken;
   return data as { user: User };
 }
-
-// One shared request, so a refresh token is never sent twice at the same time.
-let session: Promise<User | null> | null = null;
 
 export function getUser(): Promise<User | null> {
   if (!session) {
@@ -43,5 +46,24 @@ export async function signIn(path: "login" | "register", body: object) {
 
 export async function signOut() {
   await post("logout");
+  accessToken = "";
   session = null;
+}
+
+// For logged-in requests. Renews an expired access token once.
+export async function apiFetch(path: string, init: RequestInit = {}) {
+  await getUser();
+  const send = () => fetch(`${API}/api/v1/${path}`, {
+    ...init, headers: { Authorization: `Bearer ${accessToken}` },
+  }).catch(() => { throw new Error("Can’t reach the server. Check your connection and try again."); });
+
+  let res = await send();
+  if (res.status === 401) {
+    session = null;
+    await getUser();
+    res = await send();
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+  return data;
 }
