@@ -1,0 +1,10 @@
+import "dotenv/config";
+import { z } from "zod";
+
+export const env = z.object({
+  PORT: z.coerce.number().default(4000),
+  MONGODB_URI: z.string().startsWith("mongodb"),
+  FRONTEND_URL: z.url(),
+  JWT_SECRET: z.string().min(32),
+  NODE_ENV: z.string().default("development"),
+}).parse(process.env);
