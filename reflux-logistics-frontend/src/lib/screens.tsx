@@ -16,6 +16,7 @@ import { StaffForm } from "@/components/restaurant/staff-form";
 import { SupportForm } from "@/components/support-form";
 import { TeamForm } from "@/components/team-form";
 import { DocumentUpload } from "@/components/document-upload";
+import { Applications } from "@/components/admin/applications";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
@@ -46,4 +47,5 @@ export const screens: Record<string, React.ReactNode> = {
   "admin/team": <TeamForm />,
     "driver/documents": <DocumentUpload />,
   "restaurant/documents": <DocumentUpload />,
+    "admin/applications": <Applications />,
 };

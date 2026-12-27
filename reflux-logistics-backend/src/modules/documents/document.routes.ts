@@ -2,12 +2,8 @@ import { Router } from "express";
 import multer from "multer";
 import { requireAuth } from "../../middleware/auth.js";
 import { PartnerDocument } from "./document.model.js";
+import { documentTypes as allowed } from "./required.js";
 import { deletePrivate, uploadPrivate } from "./storage.js";
-
-const allowed: Record<string, string[]> = {
-  driver: ["profile_photo", "government_id", "drivers_licence", "vehicle_registration"],
-  restaurant_owner: ["owner_id", "business_registration", "logo", "restaurant_photo"],
-};
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
@@ -26,7 +22,10 @@ documents.use((_req, res, next) => {
 documents.get("/", async (_req, res) => {
   const user = res.locals.user;
   const uploaded = await PartnerDocument.find({ userId: user.id });
-  res.json({ required: allowed[user.role], uploaded: uploaded.map((doc) => doc.type) });
+  res.json({
+    required: allowed[user.role], uploaded: uploaded.map((doc) => doc.type),
+    status: user.status, reason: user.rejectionReason,
+  });
 });
 
 documents.post("/", upload.single("file"), async (req, res) => {
@@ -38,6 +37,9 @@ documents.post("/", upload.single("file"), async (req, res) => {
   const saved = await uploadPrivate(req.file.buffer);
   const old = await PartnerDocument.findOneAndUpdate({ userId: user.id, type }, saved, { upsert: true });
   if (old) await deletePrivate(old.publicId).catch((error) => req.log.error(error));
+
+  // A new upload sends a rejected application back for review.
+  if (user.status === "rejected") await user.updateOne({ status: "pending" });
 
   res.status(201).json({ type });
 });

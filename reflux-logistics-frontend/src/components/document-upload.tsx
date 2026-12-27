@@ -20,9 +20,13 @@ export function DocumentUpload() {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("Loading…");
 
-  useEffect(() => {
+    useEffect(() => {
     apiFetch("documents")
-      .then((data) => { setRequired(data.required); setUploaded(data.uploaded); setMessage(""); })
+      .then((data) => {
+        setRequired(data.required);
+        setUploaded(data.uploaded);
+        setMessage(data.status === "rejected" ? `Not approved: ${data.reason} Upload a corrected document.` : "");
+      })
       .catch((err: Error) => setMessage(err.message));
   }, []);
 

@@ -22,3 +22,9 @@ export function uploadPrivate(file: Buffer) {
 
 export const deletePrivate = (publicId: string) =>
   cloudinary.uploader.destroy(publicId, { type: "authenticated", resource_type: "image", invalidate: true });
+
+// A link that stops working after 5 minutes.
+export const temporaryLink = (publicId: string, format: string) =>
+  cloudinary.utils.private_download_url(publicId, format, {
+    type: "authenticated", resource_type: "image", expires_at: Math.floor(Date.now() / 1000) + 300,
+  });

@@ -54,7 +54,7 @@ export async function signOut() {
 export async function apiFetch(path: string, init: RequestInit = {}) {
   await getUser();
   const send = () => fetch(`${API}/api/v1/${path}`, {
-    ...init, headers: { Authorization: `Bearer ${accessToken}` },
+        ...init, headers: { ...init.headers, Authorization: `Bearer ${accessToken}` },
   }).catch(() => { throw new Error("Can’t reach the server. Check your connection and try again."); });
 
   let res = await send();
