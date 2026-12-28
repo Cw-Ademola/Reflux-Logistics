@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Field } from "@/components/field";
 import { apiFetch } from "@/lib/api";
 import { naira } from "@/lib/money";
+import { LocationPicker } from "@/components/location/location-picker";
 
 type Quote = { totalKobo: number };
 export type Cart = { restaurantId: string; items: { id: string; quantity: number }[] };
@@ -56,8 +57,7 @@ export function Checkout({ cart }: { cart: Cart }) {
         <p>Food total: <strong>{naira(quote.totalKobo)}</strong></p>
         <p className="mt-2">You pay only after the restaurant accepts. The delivery fee is paid to the driver at pickup.</p>
       </div>
-      <Field label="Delivery address" name="address" />
-      <Field label="Nearest landmark" name="landmark" />
+      <LocationPicker />
       <Field label="Phone number" name="phone" type="tel" />
       <button disabled={busy} className="rounded-lg bg-orange px-5 py-3 font-semibold disabled:opacity-60">
         Send order

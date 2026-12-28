@@ -21,6 +21,8 @@ import { PartnerProfile } from "@/components/partner-profile";
 import { RestaurantList } from "@/components/customer/restaurant-list";
 import { MenuManager } from "@/components/restaurant/menu-manager";
 import { OrderList } from "@/components/order-list";
+import { PricingSettings } from "@/components/admin/pricing-settings";
+import { PriceEstimate } from "@/components/customer/price-estimate";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
@@ -31,6 +33,7 @@ export const screens: Record<string, React.ReactNode> = {
   ),
   "customer/delivery": (
     <PhotoBackground>
+      <PriceEstimate />
       <DeliveryForm />
     </PhotoBackground>
   ),
@@ -45,7 +48,7 @@ export const screens: Record<string, React.ReactNode> = {
   "restaurant/support": <SupportForm />,
   "dispatch/": <AssignForm />,
   "admin/invoices": <PaymentForm />,
-  "admin/settings": <SettingsForms />,
+    "admin/settings": <PricingSettings />,
   "admin/team": <TeamForm />,
     "driver/documents": <DocumentUpload />,
   "restaurant/documents": <DocumentUpload />,

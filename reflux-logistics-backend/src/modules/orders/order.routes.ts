@@ -18,8 +18,15 @@ const orderSchema = cartSchema.extend({
   requestId: z.uuid(),
   expectedTotalKobo: z.number().int(),
   phone: z.string().trim().regex(/^(\+234|0)[789][01]\d{8}$/, "Enter a Nigerian phone number"),
-  address: z.string().trim().min(5, "Enter your delivery address").max(200),
+  state: z.string().trim().min(2, "Enter the state").max(50),
+  town: z.string().trim().min(2, "Enter the town").max(80),
+  area: z.string().trim().min(2, "Enter the area").max(100),
+  street: z.string().trim().min(2, "Enter the street address").max(200),
   landmark: z.string().trim().min(2, "Enter a landmark").max(100),
+  details: z.string().trim().max(200).optional(),
+  // Only sent when the customer places a pin.
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
 });
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("accept") }),
@@ -87,7 +94,9 @@ orders.post("/", only("customer"), async (req, res) => {
   const order = await Order.create({
     customerId: user._id, restaurantId: body.restaurantId, requestId: body.requestId,
     restaurantName: details.restaurantName, items: lines, totalKobo, commissionBps: env.COMMISSION_BPS,
-    customerName: user.fullName, phone: body.phone, address: body.address, landmark: body.landmark,
+    customerName: user.fullName, phone: body.phone, landmark: body.landmark,
+    address: [body.details, body.street, body.area, body.town, body.state].filter(Boolean).join(", "),
+    town: body.town, lat: body.lat, lng: body.lng,
     status: "awaiting_acceptance",
     history: [{ status: "awaiting_acceptance", by: user._id, at: new Date() }],
   });

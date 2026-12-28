@@ -14,6 +14,9 @@ const orderSchema = new Schema({
   phone: { type: String, required: true },
   address: { type: String, required: true },
   landmark: { type: String, required: true },
+  town: String,
+  lat: Number,
+  lng: Number,
   // Filled in when the customer reports the transfer.
   senderName: String,
   status: { type: String, required: true,
