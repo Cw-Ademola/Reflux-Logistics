@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { naira } from "@/lib/money";
 import { LocationPicker } from "@/components/location/location-picker";
 
-type Quote = { totalKobo: number };
+type Quote = { totalKobo: number; fees: Record<string, number> };
 export type Cart = { restaurantId: string; items: { id: string; quantity: number }[] };
 
 const post = (body: object): RequestInit =>
@@ -32,7 +32,10 @@ export function Checkout({ cart }: { cart: Cart }) {
     setBusy(true);
     setMessage("");
     try {
-      await apiFetch("orders", post({ ...cart, ...fields, requestId, expectedTotalKobo: quote!.totalKobo }));
+            await apiFetch("orders", post({
+        ...cart, ...fields, requestId,
+        expectedTotalKobo: quote!.totalKobo, expectedFeeKobo: quote!.fees[String(fields.town)],
+      }));
       setPlaced(true);
     } catch (err) {
       setMessage((err as Error).message);
@@ -57,7 +60,7 @@ export function Checkout({ cart }: { cart: Cart }) {
         <p>Food total: <strong>{naira(quote.totalKobo)}</strong></p>
         <p className="mt-2">You pay only after the restaurant accepts. The delivery fee is paid to the driver at pickup.</p>
       </div>
-      <LocationPicker />
+      <LocationPicker fees={quote.fees} />
       <Field label="Phone number" name="phone" type="tel" />
       <button disabled={busy} className="rounded-lg bg-orange px-5 py-3 font-semibold disabled:opacity-60">
         Send order

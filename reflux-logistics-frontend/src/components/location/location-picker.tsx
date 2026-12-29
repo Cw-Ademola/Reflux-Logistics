@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Field } from "@/components/field";
+import { naira } from "@/lib/money";
 
-export function LocationPicker() {
+// fees lists the towns this restaurant delivers to, with each price.
+export function LocationPicker({ fees }: { fees: Record<string, number> }) {
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
+  const [town, setTown] = useState("");
   const [message, setMessage] = useState("");
 
   function useCurrentLocation() {
@@ -26,7 +29,6 @@ export function LocationPicker() {
         Use my current location
       </button>
       <p role="status">{message}</p>
-
       {pin && (
         <>
           <input type="hidden" name="lat" value={pin.lat} />
@@ -38,7 +40,14 @@ export function LocationPicker() {
       )}
 
       <Field label="State" name="state" defaultValue="Osun" />
-      <Field label="Town" name="town" />
+      <label className="block font-semibold">Town
+        <select name="town" required value={town} onChange={(e) => setTown(e.target.value)}
+          className="mt-1 w-full rounded-lg border border-navy/40 p-3 font-normal">
+          <option value="">Choose a town</option>
+          {Object.keys(fees).map((t) => <option key={t}>{t}</option>)}
+        </select>
+      </label>
+      {town && <p className="font-semibold">Delivery fee: {naira(fees[town])}, paid to the driver at pickup.</p>}
       <Field label="Area or neighbourhood" name="area" />
       <Field label="Street address" name="street" />
       <Field label="Nearest landmark" name="landmark" />

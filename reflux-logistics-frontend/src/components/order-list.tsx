@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PaymentPanel } from "@/components/payment-panel";
 import { apiFetch } from "@/lib/api";
 import { naira } from "@/lib/money";
+import { DeliveryStatus } from "@/components/delivery-status";
 
 type Order = {
   _id: string; restaurantName: string; customerName: string; phone: string; address: string; landmark: string;

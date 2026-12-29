@@ -9,6 +9,7 @@ const orderSchema = new Schema({
   restaurantName: { type: String, required: true },
   items: [{ _id: false, name: String, priceKobo: Number, quantity: Number }],
   totalKobo: { type: Number, required: true },
+  deliveryFeeKobo: Number,
   commissionBps: { type: Number, required: true },
   customerName: { type: String, required: true },
   phone: { type: String, required: true },

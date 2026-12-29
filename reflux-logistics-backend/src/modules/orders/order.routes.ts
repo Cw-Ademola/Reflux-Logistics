@@ -1,7 +1,10 @@
 import { Router, type RequestHandler } from "express";
+import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { requireAuth } from "../../middleware/auth.js";
+import { Delivery } from "../delivery/delivery.model.js";
+import { feesFrom } from "../delivery/fees.js";
 import { MenuItem } from "../menu/menu.model.js";
 import { PartnerProfile } from "../partners/partner.model.js";
 import { User } from "../users/user.model.js";
@@ -17,6 +20,7 @@ const cartSchema = z.object({
 const orderSchema = cartSchema.extend({
   requestId: z.uuid(),
   expectedTotalKobo: z.number().int(),
+  expectedFeeKobo: z.number().int(),
   phone: z.string().trim().regex(/^(\+234|0)[789][01]\d{8}$/, "Enter a Nigerian phone number"),
   state: z.string().trim().min(2, "Enter the state").max(50),
   town: z.string().trim().min(2, "Enter the town").max(80),
@@ -24,7 +28,7 @@ const orderSchema = cartSchema.extend({
   street: z.string().trim().min(2, "Enter the street address").max(200),
   landmark: z.string().trim().min(2, "Enter a landmark").max(100),
   details: z.string().trim().max(200).optional(),
-  // Only sent when the customer places a pin.
+  // Only sent when the customer shares their location.
   lat: z.coerce.number().min(-90).max(90).optional(),
   lng: z.coerce.number().min(-180).max(180).optional(),
 });
@@ -56,9 +60,10 @@ const only = (role: string): RequestHandler => (_req, res, next) => {
 
 // Prices always come from the database, never from the browser.
 async function price({ restaurantId, items }: z.infer<typeof cartSchema>) {
-  const open = await User.exists({ _id: restaurantId, role: "restaurant_owner", status: "active" });
+  const owner = await User.findOne({ _id: restaurantId, role: "restaurant_owner", status: "active" });
   const profile = await PartnerProfile.findOne({ userId: restaurantId });
-  if (!open || !profile) throw fail(404, "Restaurant not found");
+  if (!owner || !profile) throw fail(404, "Restaurant not found");
+  if (!owner.town) throw fail(409, "This restaurant isn’t set up for delivery yet");
 
   const found = await MenuItem.find({ _id: { $in: items.map((i) => i.id) }, restaurantId, available: true });
   const lines = items.map((wanted) => {
@@ -67,15 +72,16 @@ async function price({ restaurantId, items }: z.infer<typeof cartSchema>) {
     return { name: item.name, priceKobo: item.priceKobo, quantity: wanted.quantity };
   });
   const totalKobo = lines.reduce((sum, line) => sum + line.priceKobo * line.quantity, 0);
-  return { lines, totalKobo, details: profile.details as Record<string, string> };
+  const fees = await feesFrom(owner.town);
+  return { lines, totalKobo, fees, details: profile.details as Record<string, string> };
 }
 
 export const orders = Router();
 orders.use(requireAuth);
 
 orders.post("/quote", only("customer"), async (req, res) => {
-  const { lines, totalKobo } = await price(cartSchema.parse(req.body));
-  res.json({ items: lines, totalKobo });
+  const { lines, totalKobo, fees } = await price(cartSchema.parse(req.body));
+  res.json({ items: lines, totalKobo, fees });
 });
 
 orders.post("/", only("customer"), async (req, res) => {
@@ -88,13 +94,17 @@ orders.post("/", only("customer"), async (req, res) => {
     return;
   }
 
-  const { lines, totalKobo, details } = await price(body);
-  if (totalKobo !== body.expectedTotalKobo) throw fail(409, "A price changed. Close checkout and open it again.");
+  const { lines, totalKobo, details, fees } = await price(body);
+  const deliveryFeeKobo = fees[body.town];
+  if (!deliveryFeeKobo) throw fail(400, "This restaurant doesn’t deliver to that town yet");
+  if (totalKobo !== body.expectedTotalKobo || deliveryFeeKobo !== body.expectedFeeKobo) {
+    throw fail(409, "A price changed. Close checkout and open it again.");
+  }
 
   const order = await Order.create({
     customerId: user._id, restaurantId: body.restaurantId, requestId: body.requestId,
-    restaurantName: details.restaurantName, items: lines, totalKobo, commissionBps: env.COMMISSION_BPS,
-    customerName: user.fullName, phone: body.phone, landmark: body.landmark,
+    restaurantName: details.restaurantName, items: lines, totalKobo, deliveryFeeKobo,
+    commissionBps: env.COMMISSION_BPS, customerName: user.fullName, phone: body.phone, landmark: body.landmark,
     address: [body.details, body.street, body.area, body.town, body.state].filter(Boolean).join(", "),
     town: body.town, lat: body.lat, lng: body.lng,
     status: "awaiting_acceptance",
@@ -142,5 +152,13 @@ orders.post("/:id/action", async (req, res) => {
     { new: true },
   );
   if (!order) throw fail(409, "This order has already changed. Refresh the list.");
+
+  // Food is ready: start looking for a driver in the restaurant's town.
+  if (body.action === "ready" && order.deliveryFeeKobo && user.town) {
+    await Delivery.create({
+      orderId: order._id, town: user.town, feeKobo: order.deliveryFeeKobo,
+      commissionBps: env.COMMISSION_BPS, code: String(randomInt(1000, 10000)),
+    });
+  }
   res.json({ order });
 });
