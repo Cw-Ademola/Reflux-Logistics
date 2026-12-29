@@ -12,6 +12,11 @@ const deliverySchema = new Schema({
   // The driver currently offered or doing this job.
   holderId: { type: Schema.Types.ObjectId, ref: "User" },
   offerExpiresAt: Date,
+    // Kept after completion, for commission billing.
+  driverId: { type: Schema.Types.ObjectId, ref: "User" },
+  completedAt: Date,
+  driverInvoiceId: { type: Schema.Types.ObjectId, ref: "Invoice" },
+  restaurantInvoiceId: { type: Schema.Types.ObjectId, ref: "Invoice" },
   rejectedBy: [{ type: Schema.Types.ObjectId }],
   paidReported: { type: Boolean, default: false },
   code: { type: String, required: true },

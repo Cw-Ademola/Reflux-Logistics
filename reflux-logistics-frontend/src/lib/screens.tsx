@@ -25,6 +25,7 @@ import { PricingSettings } from "@/components/admin/pricing-settings";
 import { DriverJob } from "@/components/driver/driver-job";
 import { MyTown } from "@/components/my-town";
 import { ParcelList } from "@/components/customer/parcel-list";
+import { InvoiceList } from "@/components/invoice-list";
 
 export const screens: Record<string, React.ReactNode> = {
   "customer/": <Dashboard />,
@@ -49,7 +50,9 @@ export const screens: Record<string, React.ReactNode> = {
   "restaurant/staff": <StaffForm />,
   "restaurant/support": <SupportForm />,
   "dispatch/": <AssignForm />,
-  "admin/invoices": <PaymentForm />,
+  "admin/invoices": <InvoiceList />,
+  "driver/invoices": <InvoiceList />,
+  "restaurant/invoices": <InvoiceList />,
     "admin/settings": <PricingSettings />,
   "admin/team": <TeamForm />,
     "driver/documents": <DocumentUpload />,

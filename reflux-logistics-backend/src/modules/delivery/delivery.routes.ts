@@ -69,7 +69,9 @@ delivery.post("/job/:id/action", async (req, res) => {
     arrived: { from: ["accepted"], change: { status: "at_pickup" } },
     payment_received: { from: ["at_pickup"], change: { status: "paid" } },
     collected: { from: ["paid"], change: { status: "collected" } },
-    delivered: { from: ["collected"], change: { status: "delivered", $unset: { holderId: 1 } } },
+        delivered: { from: ["collected"], change: {
+      status: "delivered", driverId: user._id, completedAt: new Date(), $unset: { holderId: 1 },
+    } },
     give_up: { from: ["accepted", "at_pickup"], change: release },
   };
 

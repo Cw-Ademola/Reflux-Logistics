@@ -5,6 +5,7 @@ import { env } from "../../config/env.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { Delivery } from "../delivery/delivery.model.js";
 import { feesFrom } from "../delivery/fees.js";
+import { overdueIds } from "../invoices/invoice.model.js";
 import { MenuItem } from "../menu/menu.model.js";
 import { PartnerProfile } from "../partners/partner.model.js";
 import { User } from "../users/user.model.js";
@@ -64,6 +65,9 @@ async function price({ restaurantId, items }: z.infer<typeof cartSchema>) {
   const profile = await PartnerProfile.findOne({ userId: restaurantId });
   if (!owner || !profile) throw fail(404, "Restaurant not found");
   if (!owner.town) throw fail(409, "This restaurant isn’t set up for delivery yet");
+  if ((await overdueIds()).some((partner) => partner.equals(owner._id))) {
+    throw fail(409, "This restaurant isn’t taking orders right now");
+  }
 
   const found = await MenuItem.find({ _id: { $in: items.map((i) => i.id) }, restaurantId, available: true });
   const lines = items.map((wanted) => {

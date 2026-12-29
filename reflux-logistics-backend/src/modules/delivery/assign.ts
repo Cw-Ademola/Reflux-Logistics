@@ -1,5 +1,6 @@
 import { User } from "../users/user.model.js";
 import { Delivery } from "./delivery.model.js";
+import { overdueIds } from "../invoices/invoice.model.js";
 
 const OFFER_MS = 45_000;
 const RETRY_MS = 5 * 60_000;
@@ -15,9 +16,10 @@ export async function assignDrivers() {
 
   for (const job of await Delivery.find({ status: "searching" }).sort({ createdAt: 1 }).limit(20)) {
     const busy = await Delivery.distinct("holderId", { holderId: { $type: "objectId" } });
+       const overdue = await overdueIds();
     const driver = await User.findOne({
       role: "driver", status: "active", online: true, town: job.town,
-      _id: { $nin: [...busy, ...job.rejectedBy] },
+      _id: { $nin: [...busy, ...job.rejectedBy, ...overdue] },
     }).sort({ lastOfferedAt: 1 });
 
     if (!driver) {
