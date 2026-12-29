@@ -1,12 +1,10 @@
 import { Router } from "express";
-import type { Types } from "mongoose";
 import { z } from "zod";
 import { requireAuth } from "../../middleware/auth.js";
-import { Order } from "../orders/order.model.js";
-import { PartnerProfile } from "../partners/partner.model.js";
 import { PricingSettings } from "../pricing/pricing.model.js";
 import { User } from "../users/user.model.js";
 import { Delivery } from "./delivery.model.js";
+import { accessTo, detailsOf, jobDetails } from "./subject.js";
 
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 const id = z.string().regex(/^[a-f0-9]{24}$/i, "Invalid ID");
@@ -15,9 +13,6 @@ const actionSchema = z.object({
   action: z.enum(["accept", "reject", "arrived", "payment_received", "collected", "delivered", "give_up"]),
   code: z.string().optional(),
 });
-
-const detailsOf = async (userId: string | Types.ObjectId) =>
-  ((await PartnerProfile.findOne({ userId }))?.details ?? {}) as Record<string, string>;
 
 export const delivery = Router();
 delivery.use(requireAuth);
@@ -50,19 +45,10 @@ delivery.get("/job", async (_req, res) => {
     res.json({ job: null });
     return;
   }
-  const order = (await Order.findById(job.orderId))!;
-  const restaurant = await detailsOf(order.restaurantId);
-  const accepted = job.status !== "offered";
-
   res.json({
     job: {
-      id: job.id, status: job.status, feeKobo: job.feeKobo, paidReported: job.paidReported,
-      restaurantName: order.restaurantName,
-      pickup: `${restaurant.address}, near ${restaurant.landmark}`,
-      // Customer details are shared only after the driver accepts.
-      dropoff: accepted ? `${order.address}, near ${order.landmark}` : order.town,
-      customerName: accepted ? order.customerName : undefined,
-      phone: accepted ? order.phone : undefined,
+      id: job.id, kind: job.kind, status: job.status, feeKobo: job.feeKobo, paidReported: job.paidReported,
+      ...await jobDetails(job.kind, job.orderId, job.status !== "offered"),
     },
   });
 });
@@ -102,22 +88,19 @@ delivery.post("/job/:id/action", async (req, res) => {
   res.json({ done: true });
 });
 
-// For the customer and the restaurant of an order.
+// For the people who are part of an order or parcel.
 delivery.get("/order/:orderId", async (req, res) => {
-  const user = res.locals.user;
-  const orderId = id.parse(req.params.orderId);
-  const order = await Order.findOne({ _id: orderId, $or: [{ customerId: user._id }, { restaurantId: user._id }] });
-  const job = order && await Delivery.findOne({ orderId });
-  if (!order || !job) {
+  const access = await accessTo(id.parse(req.params.orderId), res.locals.user._id);
+  const job = access && await Delivery.findOne({ orderId: access.id });
+  if (!access || !job) {
     res.json({ delivery: null });
     return;
   }
 
-  const isCustomer = order.customerId.equals(user._id);
   const assigned = job.holderId && job.status !== "offered";
   const driver = assigned ? await User.findById(job.holderId) : null;
   let bank;
-  if (isCustomer && driver && job.status === "at_pickup") {
+  if (access.isCustomer && driver && job.status === "at_pickup") {
     const { bankName, accountNumber, accountName } = await detailsOf(driver._id);
     bank = { bankName, accountNumber, accountName };
   }
@@ -126,16 +109,16 @@ delivery.get("/order/:orderId", async (req, res) => {
     delivery: {
       status: job.status, feeKobo: job.feeKobo, paidReported: job.paidReported,
       driver: driver && { name: driver.fullName, phone: driver.phone },
-      code: isCustomer ? job.code : undefined,
+      code: access.isCustomer ? job.code : undefined,
       bank,
     },
   });
 });
 
 delivery.post("/order/:orderId/paid", async (req, res) => {
-  const order = await Order.findOne({ _id: id.parse(req.params.orderId), customerId: res.locals.user._id });
-  if (!order) throw fail(404, "Order not found");
-  const result = await Delivery.updateOne({ orderId: order._id, status: "at_pickup" }, { paidReported: true });
+  const access = await accessTo(id.parse(req.params.orderId), res.locals.user._id);
+  if (!access?.isCustomer) throw fail(404, "Delivery not found");
+  const result = await Delivery.updateOne({ orderId: access.id, status: "at_pickup" }, { paidReported: true });
   if (!result.matchedCount) throw fail(409, "The driver isn’t waiting for payment");
   res.json({ done: true });
 });

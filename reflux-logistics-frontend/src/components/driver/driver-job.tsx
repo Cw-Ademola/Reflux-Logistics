@@ -6,8 +6,8 @@ import { apiFetch } from "@/lib/api";
 import { naira } from "@/lib/money";
 
 type Job = {
-  id: string; status: string; feeKobo: number; paidReported: boolean; restaurantName: string;
-  pickup: string; dropoff: string; customerName?: string; phone?: string;
+  id: string; status: string; feeKobo: number; paidReported: boolean;
+  title: string; pickup: string; dropoff: string; contacts: { label: string; phone: string }[];
 };
 
 export function DriverJob() {
@@ -54,9 +54,12 @@ export function DriverJob() {
         <section className="max-w-md space-y-3 rounded-xl border border-orange p-4">
           <h2 className="text-xl font-bold">{job.status === "offered" ? "New job offer" : "Your job"}</h2>
           <p>Delivery fee: <strong>{naira(job.feeKobo)}</strong></p>
-          <p>Pick up: {job.restaurantName}, {job.pickup}</p>
+                     <p className="font-semibold">{job.title}</p>
+          <p>Pick up: {job.pickup}</p>
           <p>Deliver to: {job.dropoff}</p>
-          {job.customerName && <p>{job.customerName} · <a className="underline" href={`tel:${job.phone}`}>{job.phone}</a></p>}
+          {job.contacts.map((c) => (
+            <p key={c.label}>{c.label} · <a className="underline" href={`tel:${c.phone}`}>{c.phone}</a></p>
+          ))}
           {job.status === "offered" && <div className="flex gap-3">{button("accept", "Accept")}{button("reject", "Reject")}</div>}
           {job.status === "accepted" && button("arrived", "I’m at the restaurant")}
           {job.status === "at_pickup" && (

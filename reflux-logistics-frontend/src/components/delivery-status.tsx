@@ -11,9 +11,9 @@ type Delivery = {
 };
 
 const labels: Record<string, string> = {
-  searching: "Looking for a driver", offered: "Looking for a driver", accepted: "Driver is going to the restaurant",
-  at_pickup: "Driver is at the restaurant", paid: "Delivery fee paid", collected: "Food is on the way",
-  delivered: "Delivered",
+  searching: "Looking for a driver", offered: "Looking for a driver", accepted: "Driver is on the way to pickup",
+  at_pickup: "Driver is at the pickup point", paid: "Delivery fee paid", collected: "On the way",
+  delivered: "Delivered", cancelled: "Cancelled",
 };
 
 export function DeliveryStatus({ orderId }: { orderId: string }) {
@@ -58,7 +58,7 @@ export function DeliveryStatus({ orderId }: { orderId: string }) {
         </>
       )}
       {delivery.code && delivery.status === "collected" && (
-        <p>Give this code to the driver when you get your food: <strong className="text-xl">{delivery.code}</strong></p>
+         <p>Delivery code: <strong className="text-xl">{delivery.code}</strong>. Whoever receives it gives this to the driver.</p>
       )}
       <p role="status">{message}</p>
     </div>

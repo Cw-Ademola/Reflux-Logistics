@@ -1,12 +1,14 @@
 import { model, Schema } from "mongoose";
 
 const deliverySchema = new Schema({
-  orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true, unique: true },
+  // The food order or parcel being delivered.
+  orderId: { type: Schema.Types.ObjectId, required: true, unique: true },
+  kind: { type: String, enum: ["food", "parcel"], default: "food" },
   town: { type: String, required: true },
   feeKobo: { type: Number, required: true },
   commissionBps: { type: Number, required: true },
   status: { type: String, required: true, default: "searching",
-    enum: ["searching", "offered", "accepted", "at_pickup", "paid", "collected", "delivered"] },
+    enum: ["searching", "offered", "accepted", "at_pickup", "paid", "collected", "delivered", "cancelled"] },
   // The driver currently offered or doing this job.
   holderId: { type: Schema.Types.ObjectId, ref: "User" },
   offerExpiresAt: Date,
