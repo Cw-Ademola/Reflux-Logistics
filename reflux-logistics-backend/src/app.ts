@@ -19,6 +19,8 @@ import { pricing } from "./modules/pricing/pricing.routes.js";
 import { delivery } from "./modules/delivery/delivery.routes.js";
 import { parcels } from "./modules/parcels/parcel.routes.js";
 import { invoices } from "./modules/invoices/invoice.routes.js";
+import { operations } from "./modules/admin/operations.routes.js";
+import { adminUsers } from "./modules/admin/users.routes.js";
 
 export const app = express();
 
@@ -42,5 +44,7 @@ app.use("/api/v1/pricing", pricing);
 app.use("/api/v1/delivery", delivery);
 app.use("/api/v1/parcels", parcels);
 app.use("/api/v1/invoices", invoices);
+app.use("/api/v1/operations", operations);
+app.use("/api/v1/admin", adminUsers);
 app.use(notFound);
 app.use(errorHandler);
