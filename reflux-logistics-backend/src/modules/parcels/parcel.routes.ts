@@ -73,7 +73,7 @@ parcels.post("/:id/cancel", async (req, res) => {
 
   // Not allowed once the sender says they've paid.
   const result = await Delivery.updateOne(
-    { orderId: parcel._id, status: { $in: ["searching", "offered", "accepted", "at_pickup"] }, paidReported: false },
+        { orderId: parcel._id, status: { $in: ["searching", "offered", "negotiating", "accepted", "at_pickup"] }, paidReported: false },
     { status: "cancelled", $unset: { holderId: 1 } },
   );
   if (!result.modifiedCount) throw fail(409, "This delivery can no longer be cancelled");

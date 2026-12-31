@@ -8,6 +8,10 @@ const settingsSchema = new Schema({
   extraKmKobo: { type: Number, default: 15000 },
   interTownStartKobo: { type: Number, default: 150000 },
   towns: { type: [String], default: [] },
+  negotiationEnabled: { type: Boolean, default: false },
+  // How far below and above the estimate an offer may go, in percent.
+  belowPercent: { type: Number, default: 10 },
+  abovePercent: { type: Number, default: 20 },
 }, { timestamps: true });
 
 const routeSchema = new Schema({

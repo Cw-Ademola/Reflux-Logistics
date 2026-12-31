@@ -13,6 +13,11 @@ const settingsSchema = z.object({
   towns: z.array(town).max(200),
 });
 const routeSchema = z.object({ from: town, to: town, price: amount });
+const negotiationSchema = z.object({
+  negotiationEnabled: z.boolean(),
+  belowPercent: z.coerce.number().min(0).max(50),
+  abovePercent: z.coerce.number().min(0).max(100),
+});
 
 const adminOnly: RequestHandler = (_req, res, next) => {
   if (!["admin", "super_admin"].includes(res.locals.user.role)) throw fail(403, "Admins only");
@@ -43,6 +48,15 @@ pricing.put("/settings", adminOnly, async (req, res) => {
   // Removing a town removes its routes too.
   await TownRoute.deleteMany({ $or: [{ from: { $nin: towns } }, { to: { $nin: towns } }] });
   await AuditLog.create({ actorId: res.locals.user._id, action: "changed pricing", targetId: settings._id });
+  res.json({ saved: true });
+});
+
+pricing.put("/negotiation", adminOnly, async (req, res) => {
+  const body = negotiationSchema.parse(req.body);
+  const settings = await getSettings();
+  settings.set(body);
+  await settings.save();
+  await AuditLog.create({ actorId: res.locals.user._id, action: "changed negotiation rules", targetId: settings._id });
   res.json({ saved: true });
 });
 

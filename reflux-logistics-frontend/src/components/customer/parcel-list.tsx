@@ -40,12 +40,12 @@ export function ParcelList() {
       {list?.length === 0 && <p>No deliveries yet.</p>}
       {list?.map((parcel) => (
         <section key={parcel._id} className="space-y-2 rounded-xl border border-line p-4">
-          <h2 className="text-lg font-bold">{parcel.description} · {naira(parcel.feeKobo)}</h2>
+          <h2 className="text-lg font-bold">{parcel.description} · estimate {naira(parcel.feeKobo)}</h2>
           <p>{new Date(parcel.createdAt).toLocaleString("en-NG")}</p>
           <p>From: {parcel.pickupAddress}</p>
           <p>To: {parcel.recipientName}, {parcel.dropoffAddress}</p>
           {parcel.status === "cancelled" ? <p className="font-semibold">Cancelled</p> : <DeliveryStatus orderId={parcel._id} />}
-          {["searching", "offered", "accepted", "at_pickup"].includes(parcel.status) && (
+          {["searching", "offered", "negotiating", "accepted", "at_pickup"].includes(parcel.status) && (
             <button type="button" className="underline" onClick={() => cancel(parcel._id)}>Cancel delivery</button>
           )}
         </section>
