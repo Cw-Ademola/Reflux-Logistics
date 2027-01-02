@@ -20,7 +20,7 @@ import { PartnerProfile } from "@/components/partner-profile";
 import { PhotoBackground } from "@/components/photo-background";
 import { MenuManager } from "@/components/restaurant/menu-manager";
 import { StaffForm } from "@/components/restaurant/staff-form";
-import { SupportForm } from "@/components/support-form";
+import { SupportCenter } from "@/components/support-center";
 import { TeamForm } from "@/components/team-form";
 
 export const screens: Record<string, React.ReactNode> = {
@@ -31,14 +31,14 @@ export const screens: Record<string, React.ReactNode> = {
   "customer/deliveries": <ParcelList />,
   "customer/profile": <ProfileForm />,
   "customer/addresses": <AddressForm />,
-  "customer/support": <SupportForm />,
+  "customer/support": <SupportCenter key="customer" />,
 
   "driver/": <PhotoBackground><DriverJob /></PhotoBackground>,
   "driver/active": <ProofForm />,
   "driver/invoices": <InvoiceList />,
   "driver/documents": <DocumentUpload />,
   "driver/profile": <PartnerProfile />,
-  "driver/support": <SupportForm />,
+  "driver/support": <SupportCenter key="driver" />,
 
   "restaurant/": <><MyTown /><OrderList forRestaurant /></>,
   "restaurant/menu": <MenuManager />,
@@ -46,7 +46,7 @@ export const screens: Record<string, React.ReactNode> = {
   "restaurant/staff": <StaffForm />,
   "restaurant/documents": <DocumentUpload />,
   "restaurant/profile": <PartnerProfile />,
-  "restaurant/support": <SupportForm />,
+  "restaurant/support": <SupportCenter key="restaurant" />,
 
   "dispatch/": <OperationsBoard view="waiting" />,
   "dispatch/active": <OperationsBoard view="active" />,
@@ -62,4 +62,5 @@ export const screens: Record<string, React.ReactNode> = {
   "admin/invoices": <InvoiceList />,
   "admin/settings": <><PricingSettings /><NegotiationSettings /></>,
   "admin/team": <TeamForm />,
+  "admin/complaints": <SupportCenter key="admin" admin />,
 };

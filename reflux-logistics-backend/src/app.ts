@@ -21,10 +21,11 @@ import { parcels } from "./modules/parcels/parcel.routes.js";
 import { invoices } from "./modules/invoices/invoice.routes.js";
 import { operations } from "./modules/admin/operations.routes.js";
 import { adminUsers } from "./modules/admin/users.routes.js";import { addresses } from "./modules/addresses/address.routes.js";
+import { support } from "./modules/support/support.routes.js";
 
 export const app = express();
 
-app.use(pinoHttp({ redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'] }));
+app.use(pinoHttp({ level: process.env.NODE_ENV === "test" ? "silent" : "info", redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'] }));
 app.use(helmet());
 app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
@@ -47,5 +48,6 @@ app.use("/api/v1/invoices", invoices);
 app.use("/api/v1/operations", operations);
 app.use("/api/v1/admin", adminUsers);
 app.use("/api/v1/addresses", addresses);
+app.use("/api/v1/support", support);
 app.use(notFound);
 app.use(errorHandler);
